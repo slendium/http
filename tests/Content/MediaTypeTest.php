@@ -2,10 +2,13 @@
 
 namespace Slendium\HttpTests\Content;
 
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
 use Slendium\Http\Base\ParseException;
+use Slendium\Http\Content\MediaType;
 use Slendium\Http\Content\ReadOnlyMediaType;
 
 /**
@@ -13,27 +16,33 @@ use Slendium\Http\Content\ReadOnlyMediaType;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class MediaTypeTest extends TestCase {
+#[CoversClass(ReadOnlyMediaType::class)]
+final class MediaTypeTest extends TestCase {
 
-	public function test_fromString_shouldRecognizeFacetAndSyntax(): void {
-		$sut = ReadOnlyMediaType::fromString('image/x.svg+xml');
+	#[Test]
+	public function fromString_shouldRecognizeFacetAndSyntax(): void {
+		$result = ReadOnlyMediaType::fromString('image/x.svg+xml');
 
-		$this->assertSame('image', $sut->major->name);
-		$this->assertNull($sut->major->facet);
-		$this->assertNull($sut->major->syntax);
-		$this->assertSame('svg', $sut->minor->name);
-		$this->assertSame('x', $sut->minor->facet);
-		$this->assertSame('xml', $sut->minor->syntax);
+		$this->assertInstanceOf(MediaType::class, $result);
+		$this->assertSame('image', $result->major->name);
+		$this->assertNull($result->major->facet);
+		$this->assertNull($result->major->syntax);
+		$this->assertSame('svg', $result->minor->name);
+		$this->assertSame('x', $result->minor->facet);
+		$this->assertSame('xml', $result->minor->syntax);
 	}
 
-	public function test_fromString_shouldRecognizePlainTypes(): void {
-		$sut = ReadOnlyMediaType::fromString('application/json');
+	#[Test]
+	public function fromString_shouldRecognizePlainTypes(): void {
+		$result = ReadOnlyMediaType::fromString('application/json');
 
-		$this->assertSame('application', $sut->major->name);
-		$this->assertSame('json', $sut->minor->name);
+		$this->assertInstanceOf(MediaType::class, $result);
+		$this->assertSame('application', $result->major->name);
+		$this->assertSame('json', $result->minor->name);
 	}
 
-	public static function invalidCases(): iterable { // @phpstan-ignore missingType.iterableValue
+	/** @return iterable<array{ 0: string }> */
+	public static function invalidCases(): iterable {
 		yield [ '' ];
 		yield [ 'image' ];
 		yield [ 'image/' ];
@@ -46,14 +55,15 @@ class MediaTypeTest extends TestCase {
 		yield [ 'text/empty-suffix+' ];
 	}
 
-	#[DataProvider('invalidCases')]
-	public function test_fromString_shouldReturnException_whenInputInvalid(string $input): void {
+	#[Test, DataProvider('invalidCases')]
+	public function fromString_shouldReturnException_whenInputInvalid(string $input): void {
 		$result = ReadOnlyMediaType::fromString($input);
 
 		$this->assertInstanceOf(ParseException::class, $result);
 	}
 
-	public function test___toString_shouldAddSlash(): void {
+	#[Test]
+	public function __toString_shouldAddSlash(): void {
 		$sut = ReadOnlyMediaType::fromNames('text', 'plain');
 
 		$result = (string)$sut;
@@ -61,7 +71,8 @@ class MediaTypeTest extends TestCase {
 		$this->assertSame('text/plain', $result);
 	}
 
-	public function test___toString_shouldIncludeFacetAndSyntax(): void {
+	#[Test]
+	public function __toString_shouldIncludeFacetAndSyntax(): void {
 		$sut = ReadOnlyMediaType::fromString('image/x.svg+xml');
 
 		$result = (string)$sut;

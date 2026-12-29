@@ -4,13 +4,13 @@
 	"type": "library",
 	"license": "MIT",
 	"require": {
-		"php": "^8.5",
+		"php": "^8.6",
 		"ext-mbstring": "*",
 		"ext-bcmath": "*"
 	},
 	"require-dev": {
-		"phpstan/phpstan": "^2.1",
-		"phpunit/phpunit": "^12.5.8"
+		"phpstan/phpstan": "^2.4",
+		"phpunit/phpunit": "^13"
 	},
 	"autoload": {
 		"psr-4": {
@@ -22,7 +22,6 @@
 			"Slendium\\HttpTests\\": "tests/"
 		}
 	},
-	"config": { "platform": { "php": "8.5" } },
 	"authors": [
 		{
 			"name": "C. Fahner",

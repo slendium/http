@@ -70,14 +70,19 @@ final class Uri {
 		?string $fragment = null,
 	): Exception|self {
 		$result = Result::try(static function() use ($scheme, $userInfo, $host, $port, $path, $query, $fragment) {
-			return new Rfc3986Uri('')
+			$uri = new Rfc3986Uri('')
 				->withScheme($scheme)
 				->withUserInfo($userInfo)
 				->withHost($host)
 				->withPort($port)
 				->withPath($path)
-				->withQuery($query)
 				->withFragment($fragment);
+
+			if ($query !== null && \count($query) > 0) {
+				$uri = $uri->withQuery(new Query(\iterator_to_array($query))->__toString());
+			}
+
+			return $uri;
 		});
 		return $result->hasSucceeded
 			? new self($result->getResult(), $query)

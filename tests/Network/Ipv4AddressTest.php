@@ -2,21 +2,23 @@
 
 namespace Slendium\HttpTests;
 
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
-use Slendium\Http\Network\{
-	IpAddress,
-	Ipv4Address,
-};
+use Slendium\Http\Network\IpAddress;
+use Slendium\Http\Network\Ipv4Address;
 use Slendium\Http\Base\ParseException;
 
 /**
  * @internal
+ * @phpstan-import-type Ipv4Octets from IpAddress
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
-class Ipv4AddressTest extends TestCase {
+#[CoversClass(IpAddress::class), CoversClass(Ipv4Address::class)]
+final class Ipv4AddressTest extends TestCase {
 
 	public static function octetsAndStrings(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ [ 0, 0, 0, 0 ], '0.0.0.0' ];
@@ -24,8 +26,9 @@ class Ipv4AddressTest extends TestCase {
 		yield [ [ 255, 255, 255, 255 ], '255.255.255.255' ];
 	}
 
-	#[DataProvider('octetsAndStrings')]
-	public function test___toString_shouldMatchStringRepresentation_whenInvoked(array $octets, string $representation): void {
+	/** @param Ipv4Octets $octets */
+	#[Test, DataProvider('octetsAndStrings')]
+	public function __toString_shouldMatchStringRepresentation_whenInvoked(array $octets, string $representation): void {
 		$sut = IpAddress::V4($octets);
 
 		$result = (string)$sut;
@@ -33,10 +36,12 @@ class Ipv4AddressTest extends TestCase {
 		$this->assertSame($representation, $result);
 	}
 
-	#[DataProvider('octetsAndStrings')]
-	public function test_fromString_shouldReturn_whenInvokedWithValidString(array $octets, string $input): void {
+	/** @param Ipv4Octets $octets */
+	#[Test, DataProvider('octetsAndStrings')]
+	public function fromString_shouldReturn_whenInvokedWithValidString(array $octets, string $input): void {
 		$result = Ipv4Address::fromString($input);
 
+		$this->assertInstanceOf(Ipv4Address::class, $result);
 		$this->assertSame($octets, $result->octets);
 	}
 
@@ -49,8 +54,8 @@ class Ipv4AddressTest extends TestCase {
 		yield [ '::ffff' ];
 	}
 
-	#[DataProvider('invalidStrings')]
-	public function test_fromString_shouldReturnException_whenInvokedWithInvalidString(string $input): void {
+	#[Test, DataProvider('invalidStrings')]
+	public function fromString_shouldReturnException_whenInvokedWithInvalidString(string $input): void {
 		$result = Ipv4Address::fromString($input);
 
 		$this->assertInstanceOf(ParseException::class, $result);

@@ -84,7 +84,7 @@ final class IntegerOrDecimalParser {
 
 		// 9. Otherwise:
 		// 9.1. If the final character of input_number is ".", fail parsing.
-		if ($inputNumber[\strlen($inputNumber)-1] === '.') { // @phpstan-ignore offsetAccess.notFound (yes it exists)
+		if ($inputNumber[\strlen($inputNumber)-1] === '.') {
 			throw new ParseException('The input number\'s final character is "." (RFC 9651, 4.2.4, 9.1)');
 		}
 		// 9.2. If the number of characters after "." in input_number is greater than three, fail parsing.

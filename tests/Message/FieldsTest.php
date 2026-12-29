@@ -2,6 +2,8 @@
 
 namespace Slendium\HttpTests\Message;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Http\Base\FieldSet;
@@ -13,9 +15,11 @@ use Slendium\Http\ReadOnlyField;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class FieldsTest extends TestCase {
+#[CoversClass(Fields::class)]
+final class FieldsTest extends TestCase {
 
-	public function test_contains_shouldReturnExpectedResult(): void {
+	#[Test]
+	public function contains_shouldReturnExpectedResult(): void {
 		$fields = new FieldSet([ new ReadOnlyField('content-type', 'text/plain') ]);
 
 		$trueResult = Fields::contains($fields, 'content-type');
@@ -25,21 +29,23 @@ class FieldsTest extends TestCase {
 		$this->assertFalse($falseResult);
 	}
 
-	public function test_getFirst_shouldReturnExpectedResult(): void {
+	#[Test]
+	public function getFirst_shouldReturnExpectedResult(): void {
 		$firstContentType = 'text/plain';
 		$fields = new FieldSet([
 			new ReadOnlyField('content-type', $firstContentType),
 			new ReadOnlyField('content-type', 'text/html')
 		]);
 
-		$contentTypeResult = Fields::getFirst($fields, 'content-type')->value;
+		$contentTypeResult = Fields::getFirst($fields, 'content-type')?->value;
 		$nullResult = Fields::getFirst($fields, 'accept');
 
 		$this->assertSame($firstContentType, $contentTypeResult);
 		$this->assertNull($nullResult);
 	}
 
-	public function test_getAll_shouldReturnExpectedResult_whenFieldExists(): void {
+	#[Test]
+	public function getAll_shouldReturnExpectedResult_whenFieldExists(): void {
 		$fields = new FieldSet([
 			new ReadOnlyField('content-type', 'text/plain'),
 			new ReadOnlyField('content-type', 'text/html')
@@ -53,7 +59,8 @@ class FieldsTest extends TestCase {
 		$this->assertSame([ 'text/plain', 'text/html' ], $result);
 	}
 
-	public function test_getAll_shouldReturnEmptyIterable_whenFieldDoesNotExist(): void {
+	#[Test]
+	public function getAll_shouldReturnEmptyIterable_whenFieldDoesNotExist(): void {
 		$fields = new FieldSet([
 			new ReadOnlyField('content-type', 'text/plain'),
 			new ReadOnlyField('content-type', 'text/html')

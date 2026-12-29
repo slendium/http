@@ -26,9 +26,11 @@ final class MockedCookieField implements Field, Structured {
 		get => throw new LogicException('Unexpected access to the raw value of mocked cookie field');
 	}
 
+	/** @var ArrayObject<string, mixed> */
 	#[Override]
 	public readonly ArrayObject $root;
 
+	/** @param array<string, mixed> $cookies */
 	public function __construct(array $cookies) {
 		$this->root = new ArrayObject($cookies);
 	}

@@ -1,16 +1,24 @@
 # Slendium HTTP
 
-A framework-agnostic PHP library for handling HTTP. Includes:
+![No AI](https://custom-icon-badges.demolab.com/badge/No%20AI-2f2f2f?logo=non-ai&logoColor=white&logoSize=auto)
+![PHP Version](https://img.shields.io/badge/PHP-%E2%89%A58.6-4f5b93)
+![Packagist Version](https://img.shields.io/packagist/v/slendium/http)
+![Packagist License](https://img.shields.io/packagist/l/slendium/http)
+![Packagist Downloads](https://img.shields.io/packagist/dt/slendium/http)
 
-* PHPDoc type annotations for static analyzers
+Framework-agnostic HTTP abstractions.
+
+* Covered in tests and PHPStan annotations
 * Common types related to HTTP, such as `Field`, `MediaType`, `Uri` and `IpAddress`
 * Parsing and serialization of IPv4 and IPv6 addresses
 * Parsing and serialization of structured fields per [RFC 9651](https://www.rfc-editor.org/rfc/rfc9651.html)
+* Forced HTTP/2+ model: using pseudo-headers such as `:status` is required instead of the traditional
+  "status line"
 
 ## Installation
 
-Requires **PHP >= 8.5**. Simply run `composer require slendium/http` to add it to your project. Most
-likely you do not want to use this package directly, but use the following implementation(s) instead:
+Run `composer require slendium/http` to add it to your project.
+Most likely you do not want to use this package directly, but one of its implementations instead:
 
 * [slendium/http-superglobals](https://github.com/slendium/http-superglobals) - implements these interfaces
   directly using the PHP superglobal variables

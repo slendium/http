@@ -7,8 +7,10 @@ use DateTimeInterface;
 use Exception;
 use BcMath\Number;
 
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
 use Slendium\Http\Base\Field\Parameters;
 use Slendium\Http\Base\Field\ReadOnlyParameterized;
@@ -20,17 +22,18 @@ use Slendium\Http\Field\Item;
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-class Rfc9651SerializerTest extends TestCase {
+#[CoversClass(Rfc9651Serializer::class)]
+final class Rfc9651SerializerTest extends TestCase {
 
 	public static function validDictionaryCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ [ 'test' => 3, 'bool' => true, 'list' => [ 1, 2 ] ], 'test=3, bool, list=(1 2)' ];
-		yield [ [ 'test' => new ReadOnlyParameterized(1, new Parameters([ 'param' => 1.0 ])), 'bool' => false ], 'test=1;param=1.0, bool=?0' ];
-		yield [ [ 'test' => new ReadOnlyParameterized([ 1, 2 ], new Parameters([ 'ok' => true, 'other' => 1 ])) ], 'test=(1 2);ok;other=1' ];
+		yield [ [ 'test' => new ReadOnlyParameterized(1, new Parameters([ 'param' => Item::Decimal(1.0) ])), 'bool' => Item::Boolean(false) ], 'test=1;param=1.0, bool=?0' ];
+		yield [ [ 'test' => new ReadOnlyParameterized([ 1, 2 ], new Parameters([ 'ok' => Item::Boolean(true), 'other' => Item::Integer(1) ])) ], 'test=(1 2);ok;other=1' ];
 	}
 
-	/** @param (ArrayAccess<mixed,mixed>&Countable&Traversable<mixed,mixed>)|array<mixed> $input */
-	#[DataProvider('validDictionaryCases')]
-	public function test_serializeDictionary_shouldReturnExpectedValue((ArrayAccess&Countable&Traversable)|array $input, string $expectedResult): void {
+	/** @param array<mixed> $input */
+	#[Test, DataProvider('validDictionaryCases')]
+	public function serializeDictionary_shouldReturnExpectedValue(array $input, string $expectedResult): void {
 		$sut = new Rfc9651Serializer;
 
 		$result = $sut->serializeDictionary($input);
@@ -43,9 +46,9 @@ class Rfc9651SerializerTest extends TestCase {
 		yield [ [ 'key' => 'unsupported value' ] ];
 	}
 
-	/** @param (ArrayAccess<mixed,mixed>&Countable&Traversable<mixed,mixed>)|array<mixed> $input */
-	#[DataProvider('invalidDictionaryCases')]
-	public function test_serializeDictionary_shouldReturnError_whenInvokedWithInvalidValue((ArrayAccess&Countable&Traversable)|array $input): void {
+	/** @param array<mixed> $input */
+	#[Test, DataProvider('invalidDictionaryCases')]
+	public function serializeDictionary_shouldReturnError_whenInvokedWithInvalidValue(array $input): void {
 		$sut = new Rfc9651Serializer;
 
 		$result = $sut->serializeDictionary($input);
@@ -56,14 +59,14 @@ class Rfc9651SerializerTest extends TestCase {
 	public static function validListCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ [ 1 ], '1' ];
 		yield [ [ 1, 2 ], '1, 2' ];
-		yield [ [ new ReadOnlyParameterized(1, new Parameters([ 'test' => 1 ])), 2 ], '1;test=1, 2' ];
+		yield [ [ new ReadOnlyParameterized(1, new Parameters([ 'test' => Item::Integer(1) ])), 2 ], '1;test=1, 2' ];
 		yield [ [ 1, 2, [ 3, 4 ] ], '1, 2, (3 4)' ];
 		yield [ [ 1, new ReadOnlyParameterized([ 2, 3 ], new Parameters([ 'param' => Item::Token('ok') ])) ], '1, (2 3);param=ok' ];
 	}
 
-	/** @param (Countable&Traversable<mixed>)|array<mixed> $input */
-	#[DataProvider('validListCases')]
-	public function test_serializeList_shouldReturnExpectedValue((Countable&Traversable)|array $input, string $expectedResult): void {
+	/** @param array<mixed> $input */
+	#[Test, DataProvider('validListCases')]
+	public function serializeList_shouldReturnExpectedValue(array $input, string $expectedResult): void {
 		$sut = new Rfc9651Serializer;
 
 		$result = $sut->serializeList($input);
@@ -76,8 +79,9 @@ class Rfc9651SerializerTest extends TestCase {
 		yield [ [ 'ambiguous item' ] ];
 	}
 
-	#[DataProvider('invalidListCases')]
-	public function test_serializeList_shouldReturnException_whenInvokedWithInvalidCase(iterable $input): void {
+	/** @param array<mixed> $input */
+	#[Test, DataProvider('invalidListCases')]
+	public function serializeList_shouldReturnException_whenInvokedWithInvalidCase(array $input): void {
 		$sut = new Rfc9651Serializer;
 
 		$result = $sut->serializeList($input);
@@ -125,13 +129,13 @@ class Rfc9651SerializerTest extends TestCase {
 		yield [ Item::Date(new DateTime('@0')), '@0' ];
 		yield [ Item::DisplayString(''), '%""' ];
 		yield [ Item::DisplayString('Ûnicode! 😀'), '%"%c3%9bnicode! %f0%9f%98%80"' ];
-		yield [ new ReadOnlyParameterized(1, new Parameters([ 'answer' => 67 ])), '1;answer=67' ];
-		yield [ new ReadOnlyParameterized(1.0, new Parameters([ 'answer' => true ])), '1.0;answer' ];
-		yield [ new ReadOnlyParameterized(true, new Parameters([ 'answer' => false ])), '?1;answer=?0' ];
+		yield [ new ReadOnlyParameterized(1, new Parameters([ 'answer' => Item::Integer(67) ])), '1;answer=67' ];
+		yield [ new ReadOnlyParameterized(1.0, new Parameters([ 'answer' => Item::Boolean(true) ])), '1.0;answer' ];
+		yield [ new ReadOnlyParameterized(true, new Parameters([ 'answer' => Item::Boolean(false) ])), '?1;answer=?0' ];
 	}
 
-	#[DataProvider('validItemCases')]
-	public function test_serializeItem_shouldReturnExpectedValue_whenInvokedWithValidInput(mixed $input, string $expectedResult): void {
+	#[Test, DataProvider('validItemCases')]
+	public function serializeItem_shouldReturnExpectedValue_whenInvokedWithValidInput(mixed $input, string $expectedResult): void {
 		$sut = new Rfc9651Serializer;
 
 		$result = $sut->serializeItem($input);
@@ -158,13 +162,12 @@ class Rfc9651SerializerTest extends TestCase {
 		yield [ Item::Token('invalid"') ];
 		yield [ Item::DisplayString("\xf0\x28\x8c\xbc") ]; // invalid unicode, should fail at second octet
 		yield [ Item::DisplayString("\xf8\xa1\xa1\xa1\xa1") ]; // valid sequence but not unicode
-		yield [ new ReadOnlyParameterized(1, new Parameters([ '1invalid' => 25 ])) ];
-		yield [ new ReadOnlyParameterized(true, new Parameters([ '' => 'hi' ])) ];
-		yield [ new ReadOnlyParameterized(1.0, new Parameters([ 'invalid!' => 'ok' ])) ];
+		yield [ new ReadOnlyParameterized(1, new Parameters([ '1invalid' => Item::Integer(25) ])) ];
+		yield [ new ReadOnlyParameterized(1.0, new Parameters([ 'invalid!' => Item::Token('ok') ])) ];
 	}
 
-	#[DataProvider('invalidItemCases')]
-	public function test_serializeItem_shouldReturnException_whenInvokedWithInvalidInput(mixed $input): void {
+	#[Test, DataProvider('invalidItemCases')]
+	public function serializeItem_shouldReturnException_whenInvokedWithInvalidInput(mixed $input): void {
 		$sut = new Rfc9651Serializer;
 
 		$result = $sut->serializeItem($input);

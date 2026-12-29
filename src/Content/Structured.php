@@ -2,9 +2,9 @@
 
 namespace Slendium\Http\Content;
 
-use ArrayAccess,
-	Countable,
-	Traversable;
+use ArrayAccess;
+use Countable;
+use Traversable;
 
 /**
  * Indicates that a value received over HTTP can be interpreted as a (nested) key-value map.

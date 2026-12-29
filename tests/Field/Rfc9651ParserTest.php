@@ -8,19 +8,24 @@ use DateTimeInterface;
 use Traversable;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 
 use Slendium\Http\Field\Parameterized;
 use Slendium\Http\Base\ParseException;
 use Slendium\Http\Base\Field\Rfc9651Parser;
 
-class Rfc9651ParserTest extends BaseStructuredValueParserTestCase {
+/**
+ * @internal
+ * @author C. Fahner
+ * @copyright Slendium 2026
+ */
+final class Rfc9651ParserTest extends BaseStructuredValueParserTestCase {
 
-	#[DataProvider('validListCases')]
-	public function test_parseList_shouldReturnExpectedRawValues(string $input, array $expectedValues) {
-		// Arrange
+	/** @param array<mixed> $expectedValues */
+	#[Test, DataProvider('validListCases')]
+	public function parseList_shouldReturnExpectedRawValues(string $input, array $expectedValues): void {
 		$sut = new Rfc9651Parser;
 
-		// Act
 		$result = self::asArrayWithoutParameters($sut->parseList($input));
 		$result = \array_map(
 			static fn($value) => $value instanceof DateTimeInterface
@@ -29,19 +34,16 @@ class Rfc9651ParserTest extends BaseStructuredValueParserTestCase {
 			$result
 		);
 
-		// Assert
 		$this->assertSame($expectedValues, $result);
 	}
 
-	public function test_parseList_shouldContainParameters_whenInvokedWithParameters() {
-		// Arrange
+	#[Test]
+	public function parseList_shouldContainParameters_whenInvokedWithParameters(): void {
 		$input = 'token;a=1;b=2;c, (1 2 3); q="9"';
 		$sut = new Rfc9651Parser;
 
-		// Act
 		$result = \iterator_to_array($sut->parseList($input));
 
-		// Assert
 		foreach ($result as $tuple) {
 			$this->assertInstanceOf(Parameterized::class, $tuple);
 		}
@@ -52,35 +54,31 @@ class Rfc9651ParserTest extends BaseStructuredValueParserTestCase {
 		$this->assertSame($result[1]->parameters[0], $result[1]->parameters['q']);
 	}
 
-	#[DataProvider('validDictionaryCases')]
-	public function test_parseDictionary_shouldReturnExpectedAssoc(string $input, array $expectedAssoc) {
-		// Arrange
+	/** @param array<mixed> $expectedAssoc */
+	#[Test, DataProvider('validDictionaryCases')]
+	public function parseDictionary_shouldReturnExpectedAssoc(string $input, array $expectedAssoc): void {
 		$sut = new Rfc9651Parser;
 
-		// Act
 		$result = self::asArrayWithoutParameters($sut->parseDictionary($input));
 
-		// Assert
 		$this->assertSame($expectedAssoc, $result);
 	}
 
-	#[DataProvider('validItemCases')]
-	public function test_parseItem_shouldReturnExpectedType(string $input, mixed $expectedValue, string $expectedType) {
-		// Arrange
+	/** @param class-string $expectedType */
+	#[Test, DataProvider('validItemCases')]
+	public function parseItem_shouldReturnExpectedType(string $input, mixed $expectedValue, string $expectedType): void {
 		$sut = new Rfc9651Parser;
 
-		// Act
 		$result = $sut->parseItem($input)->data;
 		$resultValue = $result->value instanceof DateTimeInterface
 			? $result->value->getTimestamp()
 			: $result->value;
 
-		// Assert
 		$this->assertInstanceOf($expectedType, $result);
 		$this->assertSame($expectedValue, $resultValue);
 	}
 
-	public static function invalidItemCases(): iterable {
+	public static function invalidItemCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ '2 1' ];
 		yield [ '1234567890123456' ];
 		yield [ '1.' ];
@@ -115,8 +113,8 @@ class Rfc9651ParserTest extends BaseStructuredValueParserTestCase {
 		yield [ '[unknown/type]' ];
 	}
 
-	#[DataProvider('invalidItemCases')]
-	public function test_parseItem_shouldThrow_whenInvokedWithInvalidType(string $input) {
+	#[Test, DataProvider('invalidItemCases')]
+	public function parseItem_shouldThrow_whenInvokedWithInvalidType(string $input): void {
 		// Arrange
 		$sut = new Rfc9651Parser;
 

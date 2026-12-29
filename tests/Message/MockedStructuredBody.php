@@ -24,12 +24,12 @@ final class MockedStructuredBody implements IteratorAggregate, Structured {
 	#[Override]
 	public readonly ArrayAccess&Countable&Traversable $root;
 
+	/** @param array<string, mixed> $root */
 	public function __construct(
 
 		/** @var iterable<Stringable|string> */
 		private readonly iterable $body = [ ],
 
-		/** @var array<string,mixed> */
 		array $root = [ ],
 
 	) {

@@ -2,6 +2,8 @@
 
 namespace Slendium\HttpTests;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -10,11 +12,13 @@ use Slendium\Http\Network\IpAddress;
 use Slendium\Http\Network\Ipv6Address;
 
 /**
- * @since 1.0
+ * @internal
+ * @phpstan-import-type Ipv6Words from IpAddress
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
-class Ipv6AddressTest extends TestCase {
+#[CoversClass(IpAddress::class), CoversClass(Ipv6Address::class)]
+final class Ipv6AddressTest extends TestCase {
 
 	public static function validIpv6Inputs(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ [ 0, 0, 0, 0, 0, 0, 0, 0 ], '::' ];
@@ -26,11 +30,13 @@ class Ipv6AddressTest extends TestCase {
 		yield [ [ 0x2340, 0x0425, 0x2ca1, 0x0, 0x0, 0x0560, 0x5673, 0x23b5 ], '2340:0425:2ca1:0000:0000:0560:5673:23b5' ];
 	}
 
-	#[DataProvider('validIpv6Inputs')]
-	public function test_fromString_shouldReturn_whenInputValid(array $expectedWords, string $representation): void {
-		$result = Ipv6Address::fromString($representation)->words;
+	/** @param Ipv6Words $expectedWords */
+	#[Test, DataProvider('validIpv6Inputs')]
+	public function fromString_shouldReturn_whenInputValid(array $expectedWords, string $representation): void {
+		$result = Ipv6Address::fromString($representation);
 
-		$this->assertSame($expectedWords, $result);
+		$this->assertInstanceOf(Ipv6Address::class, $result);
+		$this->assertSame($expectedWords, $result->words);
 	}
 
 	public static function invalidIpv6Inputs(): iterable { // @phpstan-ignore missingType.iterableValue
@@ -43,8 +49,8 @@ class Ipv6AddressTest extends TestCase {
 		yield [ '2340:0425:2ca1:abc_:abc_:0560:5673:23b5' ]; // invalid chars
 	}
 
-	#[DataProvider('invalidIpv6Inputs')]
-	public function test_fromString_shouldReturnException_whenInputInvalid(string $input): void {
+	#[Test, DataProvider('invalidIpv6Inputs')]
+	public function fromString_shouldReturnException_whenInputInvalid(string $input): void {
 		$result = Ipv6Address::fromString($input);
 
 		$this->assertInstanceOf(ParseException::class, $result);
@@ -58,9 +64,10 @@ class Ipv6AddressTest extends TestCase {
 		yield [ [ 0x2340, 0x0425, 0x2ca1, 0x1, 0x1, 0x0560, 0x5673, 0x23b5 ], '2340:425:2ca1:1:1:560:5673:23b5' ];
 	}
 
-	#[DataProvider('canonicalIpv6Cases')]
-	public function test___toString_shouldReturnCanonicalForm_whenInputValid(array $octets, string $expectedCanonicalForm): void {
-		$sut = IpAddress::V6($octets);
+	/** @param Ipv6Words $words */
+	#[Test, DataProvider('canonicalIpv6Cases')]
+	public function __toString_shouldReturnCanonicalForm_whenInputValid(array $words, string $expectedCanonicalForm): void {
+		$sut = IpAddress::V6($words);
 
 		$result = (string)$sut;
 

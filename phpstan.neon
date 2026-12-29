@@ -1,7 +1,8 @@
 parameters:
 	level: max
-	phpVersion: 80500
+	phpVersion: 80600
 	bootstrapFiles:
 		- vendor/autoload.php
 	paths:
 		- src
+		- tests

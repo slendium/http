@@ -31,7 +31,8 @@ final class Query implements ArrayAccess, Countable, IteratorAggregate {
 	public static function fromString(string $query): ArrayAccess&Countable&Stringable&Traversable {
 		$parsed = [ ];
 		\parse_str($query, $parsed);
-		return new self($parsed); // @phpstan-ignore argument.type, return.type (phpstan thinks $parsed has keys of int|string)
+		// @phpstan-ignore argument.type (pretend keys are non-empty strings)
+		return new self($parsed);
 	}
 
 	/** @since 1.0 */
