@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\Http\Network;
+namespace Slendium\Http\Networked;
 
 /**
  * Combines IP address and port number information.

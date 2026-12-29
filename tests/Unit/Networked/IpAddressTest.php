@@ -1,15 +1,15 @@
 <?php
 
-namespace Slendium\HttpTests;
+namespace Slendium\HttpTests\Unit\Networked;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Http\Network\IpAddress;
-use Slendium\Http\Network\Ipv4Address;
-use Slendium\Http\Network\Ipv6Address;
+use Slendium\Http\Networked\IpAddress;
+use Slendium\Http\Networked\Ipv4Address;
+use Slendium\Http\Networked\Ipv6Address;
 
 /**
  * @internal

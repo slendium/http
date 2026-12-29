@@ -7,8 +7,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use Slendium\Http\Networked;
-use Slendium\Http\Network\IpAddress;
-use Slendium\Http\Network\SocketAddress;
+use Slendium\Http\Networked\IpAddress;
+use Slendium\Http\Networked\SocketAddress;
 
 /**
  * @internal

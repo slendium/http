@@ -2,8 +2,6 @@
 
 namespace Slendium\Http;
 
-use Slendium\Http\Network\SocketAddress;
-
 /**
  * Wrapper for values that have network information associated with them.
  *
@@ -18,7 +16,7 @@ final readonly class Networked {
 	public function __construct(
 
 		/** @since 1.0 */
-		public SocketAddress $address,
+		public Networked\SocketAddress $address,
 
 		/**
 		 * @since 1.0
