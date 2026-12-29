@@ -1,12 +1,12 @@
 <?php
 
-namespace Slendium\HttpTests;
+namespace Slendium\HttpTests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Http\Base\Networked;
+use Slendium\Http\Networked;
 use Slendium\Http\Network\IpAddress;
 use Slendium\Http\Network\SocketAddress;
 
