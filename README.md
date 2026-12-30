@@ -12,18 +12,17 @@ Framework-agnostic HTTP abstractions.
 * Common types related to HTTP, such as `Field`, `MediaType`, `Uri` and `IpAddress`
 * Parsing and serialization of IPv4 and IPv6 addresses
 * Parsing and serialization of structured fields per [RFC 9651](https://www.rfc-editor.org/rfc/rfc9651.html)
-* Forced HTTP/2+ model: using pseudo-headers such as `:status` is required instead of the traditional
-  "status line"
+* HTTP/2+ model: uses pseudo-headers such as `:status` instead of the traditional "status line"
 
 ## Installation
 
 Run `composer require slendium/http` to add it to your project.
 Most likely you do not want to use this package directly, but one of its implementations instead:
 
-* [slendium/http-superglobals](https://github.com/slendium/http-superglobals) - implements these interfaces
-  directly using the PHP superglobal variables
-* [slendium/http-client](https://github.com/slendium/http-client) - a cURL-based HTTP client implementation
-  based on these interfaces
+* [slendium/http-superglobals](https://git.frisiapp.com/slendium/http-superglobals) - implements these
+  interfaces directly using the PHP superglobal variables
+* [slendium/http-client](https://git.frisiapp.com/slendium/http-client) - a cURL-based HTTP client
+  implementation based on these interfaces
 
 ## Examples
 
