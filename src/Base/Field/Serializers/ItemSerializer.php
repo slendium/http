@@ -6,7 +6,6 @@ use DateTimeInterface;
 use BcMath\Number;
 
 use Slendium\Http\Base\SerializeException;
-use Slendium\Http\Base\Field\ReadOnlyParameterized;
 use Slendium\Http\Field\Item;
 use Slendium\Http\Field\Parameterized;
 
@@ -22,7 +21,7 @@ final class ItemSerializer {
 	/** @see https://datatracker.ietf.org/doc/html/rfc9651#section-4.1.3 */
 	public static function serialize9651(mixed $input): SerializeException|string {
 		if (!($input instanceof Parameterized)) {
-			$input = ReadOnlyParameterized::withoutParameters($input);
+			$input = Parameterized::withoutParameters($input);
 		}
 
 		// 1. Let output be an empty string.

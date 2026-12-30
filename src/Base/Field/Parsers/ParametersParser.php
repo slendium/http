@@ -6,11 +6,11 @@ use ArrayAccess;
 use Countable;
 use Traversable;
 
-use Slendium\Http\Field\Item;
 use Slendium\Http\Base\HttpChar;
 use Slendium\Http\Base\ParseException;
 use Slendium\Http\Base\StringConsumer;
-use Slendium\Http\Base\Field\Parameters;
+use Slendium\Http\Field\Item;
+use Slendium\Http\Field\Parameters;
 
 /**
  * @internal

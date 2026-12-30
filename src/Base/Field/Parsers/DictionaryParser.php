@@ -10,7 +10,6 @@ use Slendium\Http\Base\ParseException;
 use Slendium\Http\Base\StringConsumer;
 use Slendium\Http\Base\Field\Dictionary;
 use Slendium\Http\Base\Field\InnerList;
-use Slendium\Http\Base\Field\ReadOnlyParameterized;
 use Slendium\Http\Field\Item;
 use Slendium\Http\Field\Parameterized;
 
@@ -47,7 +46,7 @@ final class DictionaryParser {
 				// 2.3.2. Let parameters be the result of running Parsing Parameters (Section 4.2.3.2) with input_string.
 				$parameters = ParametersParser::parse9651($inputString);
 				// 2.3.3. Let member be the tuple (value, parameters).
-				$member = ReadOnlyParameterized::newInterface($value, $parameters);
+				$member = Parameterized::newInterface($value, $parameters);
 			}
 			// 2.4. If dictionary already contains a key this_key (comparing character for character), overwrite its value with member.
 			// 2.5. Otherwise, append key this_key with value member to dictionary.

@@ -12,10 +12,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use Slendium\Http\Base\Field\Parameters;
-use Slendium\Http\Base\Field\ReadOnlyParameterized;
 use Slendium\Http\Base\Field\Rfc9651Serializer;
 use Slendium\Http\Field\Item;
+use Slendium\Http\Field\Parameterized;
+use Slendium\Http\Field\Parameters;
 
 /**
  * @internal
@@ -27,8 +27,8 @@ final class Rfc9651SerializerTest extends TestCase {
 
 	public static function validDictionaryCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ [ 'test' => 3, 'bool' => true, 'list' => [ 1, 2 ] ], 'test=3, bool, list=(1 2)' ];
-		yield [ [ 'test' => new ReadOnlyParameterized(1, new Parameters([ 'param' => Item::Decimal(1.0) ])), 'bool' => Item::Boolean(false) ], 'test=1;param=1.0, bool=?0' ];
-		yield [ [ 'test' => new ReadOnlyParameterized([ 1, 2 ], new Parameters([ 'ok' => Item::Boolean(true), 'other' => Item::Integer(1) ])) ], 'test=(1 2);ok;other=1' ];
+		yield [ [ 'test' => new Parameterized(1, new Parameters([ 'param' => Item::Decimal(1.0) ])), 'bool' => Item::Boolean(false) ], 'test=1;param=1.0, bool=?0' ];
+		yield [ [ 'test' => new Parameterized([ 1, 2 ], new Parameters([ 'ok' => Item::Boolean(true), 'other' => Item::Integer(1) ])) ], 'test=(1 2);ok;other=1' ];
 	}
 
 	/** @param array<mixed> $input */
@@ -59,9 +59,9 @@ final class Rfc9651SerializerTest extends TestCase {
 	public static function validListCases(): iterable { // @phpstan-ignore missingType.iterableValue
 		yield [ [ 1 ], '1' ];
 		yield [ [ 1, 2 ], '1, 2' ];
-		yield [ [ new ReadOnlyParameterized(1, new Parameters([ 'test' => Item::Integer(1) ])), 2 ], '1;test=1, 2' ];
+		yield [ [ new Parameterized(1, new Parameters([ 'test' => Item::Integer(1) ])), 2 ], '1;test=1, 2' ];
 		yield [ [ 1, 2, [ 3, 4 ] ], '1, 2, (3 4)' ];
-		yield [ [ 1, new ReadOnlyParameterized([ 2, 3 ], new Parameters([ 'param' => Item::Token('ok') ])) ], '1, (2 3);param=ok' ];
+		yield [ [ 1, new Parameterized([ 2, 3 ], new Parameters([ 'param' => Item::Token('ok') ])) ], '1, (2 3);param=ok' ];
 	}
 
 	/** @param array<mixed> $input */
@@ -129,9 +129,9 @@ final class Rfc9651SerializerTest extends TestCase {
 		yield [ Item::Date(new DateTime('@0')), '@0' ];
 		yield [ Item::DisplayString(''), '%""' ];
 		yield [ Item::DisplayString('Ûnicode! 😀'), '%"%c3%9bnicode! %f0%9f%98%80"' ];
-		yield [ new ReadOnlyParameterized(1, new Parameters([ 'answer' => Item::Integer(67) ])), '1;answer=67' ];
-		yield [ new ReadOnlyParameterized(1.0, new Parameters([ 'answer' => Item::Boolean(true) ])), '1.0;answer' ];
-		yield [ new ReadOnlyParameterized(true, new Parameters([ 'answer' => Item::Boolean(false) ])), '?1;answer=?0' ];
+		yield [ new Parameterized(1, new Parameters([ 'answer' => Item::Integer(67) ])), '1;answer=67' ];
+		yield [ new Parameterized(1.0, new Parameters([ 'answer' => Item::Boolean(true) ])), '1.0;answer' ];
+		yield [ new Parameterized(true, new Parameters([ 'answer' => Item::Boolean(false) ])), '?1;answer=?0' ];
 	}
 
 	#[Test, DataProvider('validItemCases')]
@@ -162,8 +162,8 @@ final class Rfc9651SerializerTest extends TestCase {
 		yield [ Item::Token('invalid"') ];
 		yield [ Item::DisplayString("\xf0\x28\x8c\xbc") ]; // invalid unicode, should fail at second octet
 		yield [ Item::DisplayString("\xf8\xa1\xa1\xa1\xa1") ]; // valid sequence but not unicode
-		yield [ new ReadOnlyParameterized(1, new Parameters([ '1invalid' => Item::Integer(25) ])) ];
-		yield [ new ReadOnlyParameterized(1.0, new Parameters([ 'invalid!' => Item::Token('ok') ])) ];
+		yield [ new Parameterized(1, new Parameters([ '1invalid' => Item::Integer(25) ])) ];
+		yield [ new Parameterized(1.0, new Parameters([ 'invalid!' => Item::Token('ok') ])) ];
 	}
 
 	#[Test, DataProvider('invalidItemCases')]

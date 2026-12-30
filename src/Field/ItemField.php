@@ -3,15 +3,13 @@
 namespace Slendium\Http\Field;
 
 use Slendium\Http\Field;
-use Slendium\Http\Field\Parameterized;
-use Slendium\Http\Field\Item;
 
 /**
- * Interface that can be used by implementations to indicate the field value should be an item.
+ * Indicates that a field's value can be converted to a structured value.
  *
  * @since 1.0
  * @author C. Fahner
- * @copyright Slendium 2025
+ * @copyright Slendium 2025-2026
  */
 interface ItemField extends Field {
 

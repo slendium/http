@@ -2,7 +2,6 @@
 
 namespace Slendium\Http\Base\Field\Serializers;
 
-use Slendium\Http\Base\Field\ReadOnlyParameterized;
 use Slendium\Http\Base\SerializeException;
 use Slendium\Http\Field\Item;
 use Slendium\Http\Field\Parameterized;
@@ -24,7 +23,7 @@ final class DictionarySerializer {
 		foreach ($input as $member_key => $member) {
 			$member = $member instanceof Parameterized
 				? $member
-				: ReadOnlyParameterized::withoutParameters($member);
+				: Parameterized::withoutParameters($member);
 			$serial_member = '';
 			// 2.1. Append the result of running Serializing a Key (Section 4.1.1.3) with member's member_key to output.
 			$serial_key = KeySerializer::serialize9651($member_key);

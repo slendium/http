@@ -4,7 +4,6 @@ namespace Slendium\Http\Base\Field\Parsers;
 
 use Slendium\Http\Base\ParseException;
 use Slendium\Http\Base\StringConsumer;
-use Slendium\Http\Base\Field\ReadOnlyParameterized;
 use Slendium\Http\Field\Item;
 use Slendium\Http\Field\Parameterized;
 
@@ -27,7 +26,7 @@ final class ItemParser {
 		$parameters = ParametersParser::parse9651($inputString);
 
 		// 3. Return the tuple (bare_item, parameters).
-		return new ReadOnlyParameterized($bareItem, $parameters);
+		return new Parameterized($bareItem, $parameters);
 	}
 
 	/** @see https://www.rfc-editor.org/rfc/rfc9651.html#section-4.2.3.1 */

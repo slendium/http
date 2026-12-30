@@ -1,6 +1,6 @@
 <?php
 
-namespace Slendium\Http\Base\Field;
+namespace Slendium\Http\Field;
 
 use ArrayAccess;
 use ArrayIterator;
@@ -11,22 +11,39 @@ use Override;
 use SplFixedArray;
 use Traversable;
 
-use Slendium\Http\Field\Item;
-
 /**
- * @internal
+ * Immutable implementation of a parameters list.
+ *
+ * @since 1.0
  * @implements ArrayAccess<(lowercase-string&non-empty-string)|int<0,max>,?Item>
  * @implements IteratorAggregate<lowercase-string&non-empty-string,Item>
  * @author C. Fahner
- * @copyright Slendium 2025
+ * @copyright Slendium 2025-2026
  */
-final class Parameters implements ArrayAccess, Countable, IteratorAggregate {
+final readonly class Parameters implements ArrayAccess, Countable, IteratorAggregate {
 
 	/** @var array<lowercase-string&non-empty-string,Item> */
-	private readonly array $byKey;
+	private array $byKey;
 
 	/** @var SplFixedArray<Item> */
-	private readonly SplFixedArray $byIndex;
+	private SplFixedArray $byIndex;
+
+	/**
+	 * @since 1.0
+	 * @param array<lowercase-string&non-empty-string,Item> $values
+	 */
+	public function __construct(array $values) {
+		$byKey = [ ];
+		$byIndex = new SplFixedArray(\count($values));
+		$i = 0;
+		foreach ($values as $key => $item) {
+			$byKey[$key] = $item;
+			$byIndex[$i] = $item;
+			$i += 1;
+		}
+		$this->byKey = $byKey;
+		$this->byIndex = $byIndex; // @phpstan-ignore assign.propertyType (does not recognize that SplFixedArray only contains Items)
+	}
 
 	#[Override]
 	public function offsetExists(mixed $offset): bool {
@@ -64,20 +81,6 @@ final class Parameters implements ArrayAccess, Countable, IteratorAggregate {
 	#[Override]
 	public function getIterator(): Traversable {
 		return new ArrayIterator($this->byKey); // @phpstan-ignore return.type (array key information seems to get lost)
-	}
-
-	/** @param array<lowercase-string&non-empty-string,Item> $values */
-	public function __construct(array $values) {
-		$byKey = [ ];
-		$byIndex = new SplFixedArray(\count($values));
-		$i = 0;
-		foreach ($values as $key => $item) {
-			$byKey[$key] = $item;
-			$byIndex[$i] = $item;
-			$i += 1;
-		}
-		$this->byKey = $byKey;
-		$this->byIndex = $byIndex; // @phpstan-ignore assign.propertyType (does not recognize that SplFixedArray only contains Items)
 	}
 
 }

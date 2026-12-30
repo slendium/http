@@ -9,7 +9,6 @@ use Slendium\Http\Base\ParseException;
 use Slendium\Http\Base\StringConsumer;
 use Slendium\Http\Base\Field\InnerList;
 use Slendium\Http\Base\Field\List_;
-use Slendium\Http\Base\Field\ReadOnlyParameterized;
 use Slendium\Http\Field\Item;
 use Slendium\Http\Field\Parameterized;
 
@@ -90,7 +89,7 @@ final class ListParser {
 				// 3.2.2. Let parameters be the result of running Parsing Parameters (Section 4.2.3.2) with input_string.
 				$parameters = ParametersParser::parse9651($inputString);
 				// 3.2.3. Return the tuple (inner_list, parameters).
-				return new ReadOnlyParameterized(self::newInnerList($innerList), $parameters);
+				return new Parameterized(self::newInnerList($innerList), $parameters);
 			}
 			// 3.3. Let item be the result of running Parsing an Item (Section 4.2.3) with input_string.
 			// 3.4. Append item to inner_list.
