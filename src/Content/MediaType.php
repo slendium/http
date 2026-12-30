@@ -2,7 +2,7 @@
 
 namespace Slendium\Http\Content;
 
-use Stringable;
+use Exception;
 
 /**
  * A media type, a.k.a. MIME-type or content type.
@@ -19,20 +19,55 @@ use Stringable;
  *
  * @since 1.0
  * @author C. Fahner
- * @copyright Slendium 2025
+ * @copyright Slendium 2025-2026
  */
-interface MediaType extends Stringable {
+final readonly class MediaType {
 
 	/**
-	 * The main type, such as `"image"` or `"text"`.
+	 * Converts a string into a media type.
+	 *
+	 * RFC 6838 does not specify what to do if the facet and the structured syntax suffix parts of a name
+	 * overlap like so: `image/a+b.c`.
+	 * Technically the facet consists of all characters before the first "." and the syntax suffix is
+	 * all characters after the last "+", meaning that in the example the facet would be "a+b" and the
+	 * syntax suffix would be "b.c".
+	 * An exception is thrown in this case.
+	 *
 	 * @since 1.0
 	 */
-	public MediaTypeName $major { get; }
+	public static function fromString(string $input): Exception|MediaType {
+		return MediaTypeParser::parseString($input);
+	}
 
 	/**
-	 * The subtype, such as `"png"`, `"plain"` or `"x.example+xml"`.
 	 * @since 1.0
+	 * @param lowercase-string&non-empty-string $main
+	 * @param lowercase-string&non-empty-string $subtype
 	 */
-	public MediaTypeName $minor { get; }
+	public static function fromNames(string $main, string $subtype): self {
+		return new self(new MediaTypeName($main), new MediaTypeName($subtype));
+	}
+
+	/** @since 1.0 */
+	public function __construct(
+
+		/**
+		 * The main type, such as `"image"` or `"text"`.
+		 * @since 1.0
+		 */
+		public MediaTypeName $major,
+
+		/**
+		 * The subtype, such as `"png"`, `"plain"` or `"x.example+xml"`.
+		 * @since 1.0
+		 */
+		public MediaTypeName $minor,
+
+	) { }
+
+	/** @return non-empty-string */
+	public function __toString(): string {
+		return "{$this->major}/{$this->minor}";
+	}
 
 }

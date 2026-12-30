@@ -9,19 +9,20 @@ use PHPUnit\Framework\TestCase;
 
 use Slendium\Http\Base\ParseException;
 use Slendium\Http\Content\MediaType;
-use Slendium\Http\Content\ReadOnlyMediaType;
+use Slendium\Http\Content\MediaTypeName;
 
 /**
  * @internal
  * @author C. Fahner
  * @copyright Slendium 2026
  */
-#[CoversClass(ReadOnlyMediaType::class)]
+#[CoversClass(MediaType::class)]
+#[CoversClass(MediaTypeName::class)]
 final class MediaTypeTest extends TestCase {
 
 	#[Test]
 	public function fromString_shouldRecognizeFacetAndSyntax(): void {
-		$result = ReadOnlyMediaType::fromString('image/x.svg+xml');
+		$result = MediaType::fromString('image/x.svg+xml');
 
 		$this->assertInstanceOf(MediaType::class, $result);
 		$this->assertSame('image', $result->major->name);
@@ -34,7 +35,7 @@ final class MediaTypeTest extends TestCase {
 
 	#[Test]
 	public function fromString_shouldRecognizePlainTypes(): void {
-		$result = ReadOnlyMediaType::fromString('application/json');
+		$result = MediaType::fromString('application/json');
 
 		$this->assertInstanceOf(MediaType::class, $result);
 		$this->assertSame('application', $result->major->name);
@@ -57,14 +58,14 @@ final class MediaTypeTest extends TestCase {
 
 	#[Test, DataProvider('invalidCases')]
 	public function fromString_shouldReturnException_whenInputInvalid(string $input): void {
-		$result = ReadOnlyMediaType::fromString($input);
+		$result = MediaType::fromString($input);
 
 		$this->assertInstanceOf(ParseException::class, $result);
 	}
 
 	#[Test]
 	public function __toString_shouldAddSlash(): void {
-		$sut = ReadOnlyMediaType::fromNames('text', 'plain');
+		$sut = MediaType::fromNames('text', 'plain');
 
 		$result = (string)$sut;
 
@@ -73,7 +74,7 @@ final class MediaTypeTest extends TestCase {
 
 	#[Test]
 	public function __toString_shouldIncludeFacetAndSyntax(): void {
-		$sut = ReadOnlyMediaType::fromString('image/x.svg+xml');
+		$sut = MediaType::fromString('image/x.svg+xml');
 
 		$result = (string)$sut;
 

@@ -2,8 +2,6 @@
 
 namespace Slendium\Http\Content;
 
-use Stringable;
-
 /**
  * The structure of a media type name.
  *
@@ -11,35 +9,55 @@ use Stringable;
  *
  * @since 1.0
  * @author C. Fahner
- * @copyright Slendium 2025
+ * @copyright Slendium 2025-2026
  */
-interface MediaTypeName extends Stringable {
+final readonly class MediaTypeName {
 
-	/**
-	 * The plain name, without facet or syntax suffix.
-	 * @since 1.0
-	 * @var non-empty-string
-	 */
-	public string $name { get; }
+	/** @since 1.0 */
+	public function __construct(
 
-	/**
-	 * The registration facet, if specified.
-	 *
-	 * The facet consists of all characters before the first ".".
-	 *
-	 * @since 1.0
-	 * @var (lowercase-string&non-empty-string)|null
-	 */
-	public ?string $facet { get; }
+		/**
+		 * The plain name, without facet or syntax suffix.
+		 * @since 1.0
+		 * @var non-empty-string
+		 */
+		public string $name,
 
-	/**
-	 * The structured syntax suffix, if specified.
-	 *
-	 * The structured syntax suffix consists of all characters after the last "+".
-	 *
-	 * @since 1.0
-	 * @var (lowercase-string&non-empty-string)|null
-	 */
-	public ?string $syntax { get; }
+		/**
+		 * The registration facet, if specified.
+		 *
+		 * The facet consists of all characters before the first ".".
+		 *
+		 * @since 1.0
+		 * @var (lowercase-string&non-empty-string)|null
+		 */
+		public ?string $facet = null,
+
+		/**
+		 * The structured syntax suffix, if specified.
+		 *
+		 * The structured syntax suffix consists of all characters after the last "+".
+		 *
+		 * @since 1.0
+		 * @var (lowercase-string&non-empty-string)|null
+		 */
+		public ?string $syntax = null,
+
+	) { }
+
+	/** @return non-empty-string */
+	public function __toString(): string {
+		$result = '';
+		if ($this->facet !== null) {
+			$result .= "{$this->facet}.";
+		}
+
+		$result .= $this->name;
+		if ($this->syntax !== null) {
+			$result .= "+{$this->syntax}";
+		}
+
+		return $result;
+	}
 
 }

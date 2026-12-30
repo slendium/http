@@ -5,15 +5,13 @@ namespace Slendium\Http\Content;
 use Slendium\Http\Base\HttpChar;
 use Slendium\Http\Base\ParseException;
 use Slendium\Http\Base\StringConsumer;
-use Slendium\Http\Content\MediaType;
-use Slendium\Http\Content\MediaTypeName;
 
 /**
  * @internal
  * @author C. Fahner
  * @copyright Slendium 2025-2026
  */
-class MediaTypeParser {
+final class MediaTypeParser {
 
 	/** @see https://www.rfc-editor.org/rfc/rfc6838#section-4.2 */
 	public static function parseString(string $inputString): ParseException|MediaType {
@@ -33,7 +31,7 @@ class MediaTypeParser {
 			return $minor;
 		}
 
-		return new ReadOnlyMediaType($major, $minor);
+		return new MediaType($major, $minor);
 	}
 
 	private static function parseName(StringConsumer $inputString): ParseException|MediaTypeName {
@@ -84,7 +82,7 @@ class MediaTypeParser {
 			return new ParseException('Structured syntax suffix was empty');
 		}
 
-		return new ReadOnlyMediaTypeName(
+		return new MediaTypeName(
 			name: $name,
 			facet: $facet, // @phpstan-ignore argument.type (facet cannot be empty string since first char must always be alpha or digit)
 			syntax: $syntax,
